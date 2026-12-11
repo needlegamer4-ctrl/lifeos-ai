@@ -1,4 +1,5 @@
 import express, { type NextFunction, type Request, type Response } from 'express';
+import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import dotenv from 'dotenv';
@@ -43,6 +44,24 @@ export function createApp() {
   app.use((_req, res, next) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    next();
+  });
+
+  // Never expose server source files, environment files, or internal specs over HTTP
+  app.use((req, res, next) => {
+    const reqPath = req.path.toLowerCase();
+    if (
+      reqPath === '/server.ts' ||
+      reqPath.startsWith('/src/server') ||
+      reqPath.startsWith('/.env') ||
+      reqPath.startsWith('/firestore.rules') ||
+      reqPath === '/firebase-blueprint.json' ||
+      reqPath === '/security_spec.md' ||
+      reqPath.startsWith('/docs')
+    ) {
+      res.status(404).end();
+      return;
+    }
     next();
   });
 
@@ -217,16 +236,19 @@ export function createApp() {
     });
   });
 
-  // Structured API error handler
+  // Structured API error handler (never leak raw internal error details or env keys)
   app.use('/api', (err: unknown, _req: Request, res: Response, _next: NextFunction) => {
     console.error('[API Error]', err);
     if (err instanceof z.ZodError) {
       res.status(400).json({ error: 'Validation failed.', issues: err.issues });
       return;
     }
-    const message = err instanceof Error ? err.message : 'Unexpected server error.';
-    const status = message.includes('GEMINI_API_KEY') ? 503 : 500;
-    res.status(status).json({ error: message });
+    const rawMessage = err instanceof Error ? err.message : '';
+    if (rawMessage === 'AI_NOT_CONFIGURED' || rawMessage.includes('GEMINI_API_KEY')) {
+      res.status(503).json({ error: 'AI service is not configured on this server.' });
+      return;
+    }
+    res.status(500).json({ error: 'Unexpected server error. Please try again.' });
   });
 
   return app;
@@ -234,11 +256,15 @@ export function createApp() {
 
 async function startServer() {
   const app = createApp();
+  const httpServer = http.createServer(app);
   const isProd = process.env.NODE_ENV === 'production';
+  const hmrDisabled = process.env.DISABLE_HMR === 'true';
 
   if (!isProd) {
     const vite = await createViteServer({
-      server: { middlewareMode: true },
+      server: hmrDisabled
+        ? { middlewareMode: true, hmr: false, ws: false }
+        : { middlewareMode: true, hmr: { server: httpServer }, ws: { server: httpServer } },
       appType: 'spa',
     });
     app.use(vite.middlewares);
@@ -251,7 +277,7 @@ async function startServer() {
   }
 
   const port = Number(process.env.PORT ?? 3000);
-  app.listen(port, '0.0.0.0', () => {
+  httpServer.listen(port, '0.0.0.0', () => {
     console.log(`LIFEOS AI server listening on http://0.0.0.0:${port}`);
   });
 }

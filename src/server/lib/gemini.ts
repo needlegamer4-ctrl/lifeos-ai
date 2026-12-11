@@ -1,31 +1,51 @@
 import { GoogleGenAI } from '@google/genai';
 
 function ensureApiKey(): string {
-  const key = process.env.GEMINI_API_KEY;
+  const key = process.env.GEMINI_API_KEY?.trim();
   if (!key || key === 'MY_GEMINI_API_KEY') {
-    throw new Error('GEMINI_API_KEY is not configured in server secrets.');
+    throw new Error('AI_NOT_CONFIGURED');
   }
   return key;
 }
 
-export const ai = new GoogleGenAI({
-  apiKey: process.env.GEMINI_API_KEY || '',
-  httpOptions: {
-    headers: {
-      'User-Agent': 'aistudio-build',
-    },
-  },
-});
+let cachedKey: string | null = null;
+let cachedAi: GoogleGenAI | null = null;
+let cachedTtsAi: GoogleGenAI | null = null;
 
-export const ttsAi = new GoogleGenAI({
-  apiKey: process.env.GEMINI_API_KEY || '',
-  apiVersion: 'v1beta',
-  httpOptions: {
-    headers: {
-      'User-Agent': 'aistudio-build',
-    },
-  },
-});
+export function getAiClient(): GoogleGenAI {
+  const key = ensureApiKey();
+  if (!cachedAi || cachedKey !== key) {
+    cachedKey = key;
+    cachedAi = new GoogleGenAI({
+      apiKey: key,
+      httpOptions: {
+        headers: {
+          'User-Agent': 'aistudio-build',
+        },
+      },
+    });
+    cachedTtsAi = null;
+  }
+  return cachedAi;
+}
+
+export function getTtsAiClient(): GoogleGenAI {
+  const key = ensureApiKey();
+  if (!cachedTtsAi || cachedKey !== key) {
+    cachedKey = key;
+    cachedTtsAi = new GoogleGenAI({
+      apiKey: key,
+      apiVersion: 'v1beta',
+      httpOptions: {
+        headers: {
+          'User-Agent': 'aistudio-build',
+        },
+      },
+    });
+    cachedAi = null;
+  }
+  return cachedTtsAi;
+}
 
 export function assertGeminiConfigured(): void {
   ensureApiKey();

@@ -63,4 +63,15 @@ describe('LIFEOS AI Backend API', () => {
     const res = await fetch(`${baseUrl}/api/weather?lat=999&lon=0`);
     expect(res.status).toBe(400);
   });
+
+  it('blocks HTTP access to server source code and environment files', async () => {
+    const serverRes = await fetch(`${baseUrl}/server.ts`);
+    expect(serverRes.status).toBe(404);
+
+    const geminiRes = await fetch(`${baseUrl}/src/server/lib/gemini.ts`);
+    expect(geminiRes.status).toBe(404);
+
+    const envRes = await fetch(`${baseUrl}/.env.example`);
+    expect(envRes.status).toBe(404);
+  });
 });

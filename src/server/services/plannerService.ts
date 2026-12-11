@@ -1,12 +1,12 @@
 import { Type } from '@google/genai';
 import { z } from 'zod';
 import {
-  ai,
   assertGeminiConfigured,
+  getAiClient,
+  getTtsAiClient,
   TEXT_MODEL,
   TRANSCRIBE_MODEL,
   TTS_MODEL,
-  ttsAi,
 } from '../lib/gemini.ts';
 
 export const PrioritizeTasksSchema = z.object({
@@ -59,7 +59,7 @@ export async function prioritizeTasksWithAI(input: z.infer<typeof PrioritizeTask
   const pending = input.tasks.filter((t) => !t.completed);
   if (pending.length === 0) return [];
 
-  const response = await ai.models.generateContent({
+  const response = await getAiClient().models.generateContent({
     model: TEXT_MODEL,
     contents: `Today is ${input.todayIso}. Score and prioritize these pending tasks from 1 (lowest) to 100 (highest urgency/impact) and suggest an updated priority level:\n${JSON.stringify(pending)}`,
     config: {
@@ -94,7 +94,7 @@ export async function prioritizeTasksWithAI(input: z.infer<typeof PrioritizeTask
 export async function generateStudyAssetsWithAI(input: z.infer<typeof StudyPlanGenerateSchema>) {
   assertGeminiConfigured();
 
-  const response = await ai.models.generateContent({
+  const response = await getAiClient().models.generateContent({
     model: TEXT_MODEL,
     contents: `Create a study plan starting ${input.todayIso} for exam date ${input.examDate}.
 Subject: ${input.subject}
@@ -153,7 +153,7 @@ Daily study budget: ${input.dailyMinutesTarget} minutes.`,
 export async function generateDailyBriefingWithAI(input: z.infer<typeof DailyBriefingSchema>) {
   assertGeminiConfigured();
 
-  const response = await ai.models.generateContent({
+  const response = await getAiClient().models.generateContent({
     model: TEXT_MODEL,
     contents: `Generate a concise daily productivity briefing for ${input.displayName} on ${input.todayIso}.
 Pending tasks: ${input.pendingTasksCount}, Completed: ${input.completedTasksCount}.
@@ -189,7 +189,7 @@ Active goals/habits: ${input.topGoals.join('; ') || 'No active goals yet'}.`,
 export async function synthesizeSpeechWav(input: z.infer<typeof TtsSchema>): Promise<string> {
   assertGeminiConfigured();
 
-  const response = await ttsAi.models.generateContent({
+  const response = await getTtsAiClient().models.generateContent({
     model: TTS_MODEL,
     contents: [
       {
@@ -224,7 +224,7 @@ export async function synthesizeSpeechWav(input: z.infer<typeof TtsSchema>): Pro
 export async function transcribeAudioClip(input: z.infer<typeof TranscribeSchema>): Promise<string> {
   assertGeminiConfigured();
 
-  const response = await ai.models.generateContent({
+  const response = await getAiClient().models.generateContent({
     model: TRANSCRIBE_MODEL,
     contents: {
       parts: [

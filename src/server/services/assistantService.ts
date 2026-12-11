@@ -1,7 +1,7 @@
 import { type Content, type FunctionDeclaration, Type } from '@google/genai';
 import { z } from 'zod';
 import type { AssistantAction } from '../../shared/types.ts';
-import { ai, assertGeminiConfigured, TEXT_MODEL } from '../lib/gemini.ts';
+import { assertGeminiConfigured, getAiClient, TEXT_MODEL } from '../lib/gemini.ts';
 
 export const AssistantChatSchema = z.object({
   message: z.string().min(1).max(4000),
@@ -190,6 +190,7 @@ Capabilities & Rules:
     },
   ];
 
+  const ai = getAiClient();
   const firstResponse = await ai.models.generateContent({
     model: TEXT_MODEL,
     contents,

@@ -69,7 +69,7 @@ export async function verifyPurchaseReceipt(input: z.infer<typeof VerifyReceiptS
         verified: false,
         code: 'BILLING_PROVIDER_NOT_CONFIGURED',
         message:
-          'Stripe checkout verification requires STRIPE_SECRET_KEY configured in server secrets. No simulated payment was processed.',
+          'Stripe checkout verification is not configured on this server. No simulated payment was processed.',
       };
     }
 
@@ -109,7 +109,7 @@ export async function verifyPurchaseReceipt(input: z.infer<typeof VerifyReceiptS
         verified: false,
         code: 'BILLING_PROVIDER_NOT_CONFIGURED',
         message:
-          'Google Play Billing server verification requires GOOGLE_PLAY_SERVICE_ACCOUNT_JSON configured in server secrets. Purchase verification cannot be simulated.',
+          'Google Play Billing server verification is not configured on this server. Purchase verification cannot be simulated.',
       };
     }
     return {
@@ -124,7 +124,7 @@ export async function verifyPurchaseReceipt(input: z.infer<typeof VerifyReceiptS
       verified: false,
       code: 'BILLING_PROVIDER_NOT_CONFIGURED',
       message:
-        'Apple App Store IAP verification requires APPLE_APP_STORE_SHARED_SECRET configured in server secrets. Purchase verification cannot be simulated.',
+        'Apple App Store IAP verification is not configured on this server. Purchase verification cannot be simulated.',
     };
   }
 

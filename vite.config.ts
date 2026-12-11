@@ -76,7 +76,7 @@ export default defineConfig(() => {
           ],
         },
         devOptions: {
-          enabled: true,
+          enabled: process.env.DISABLE_HMR !== 'true',
           type: 'module',
         },
       }),
@@ -97,6 +97,32 @@ export default defineConfig(() => {
           }
         },
       },
+      ...(process.env.DISABLE_HMR === 'true'
+        ? [
+            {
+              name: 'disable-hmr-client-ws',
+              apply: 'serve' as const,
+              enforce: 'post' as const,
+              transform(code: string, id: string) {
+                if (id.includes('vite/dist/client/client.mjs')) {
+                  return {
+                    code: code
+                      .replace(
+                        'transport.connect(createHMRHandler(handleMessage));',
+                        '/* WebSocket HMR transport disabled via DISABLE_HMR=true */'
+                      )
+                      .replace(
+                        'else throw new SendBeforeConnectError("send was called before connect");',
+                        'else return;'
+                      ),
+                    map: null,
+                  };
+                }
+                return null;
+              },
+            },
+          ]
+        : []),
     ],
     resolve: {
       alias: {
@@ -105,7 +131,19 @@ export default defineConfig(() => {
     },
     server: {
       hmr: process.env.DISABLE_HMR !== 'true',
+      ws: process.env.DISABLE_HMR === 'true' ? (false as const) : undefined,
       watch: process.env.DISABLE_HMR === 'true' ? null : {},
+      fs: {
+        deny: [
+          '.env',
+          '.env.*',
+          '**/server.ts',
+          '**/src/server/**',
+          '**/firestore.rules*',
+          '**/firebase-blueprint.json',
+          '**/security_spec.md',
+        ],
+      },
     },
   };
 });
