@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <rect width="512" height="512" rx="112" fill="#060914"/>
+  <defs>
+    <linearGradient id="ringGrad" x1="88" y1="88" x2="424" y2="424" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="50%" stop-color="#2563EB"/>
+      <stop offset="100%" stop-color="#7C3AED"/>
+    </linearGradient>
+  </defs>
+  <circle cx="256" cy="256" r="154" stroke="url(#ringGrad)" stroke-width="26"/>
+  <ellipse cx="256" cy="256" rx="154" ry="82" transform="rotate(35 256 256)" stroke="url(#ringGrad)" stroke-width="14" stroke-opacity="0.8"/>
+  <ellipse cx="256" cy="256" rx="154" ry="82" transform="rotate(-35 256 256)" stroke="url(#ringGrad)" stroke-width="14" stroke-opacity="0.8"/>
+  <polygon points="256,194 310,225 310,287 256,318 202,287 202,225" stroke="#60A5FA" stroke-width="14" fill="#0B132B"/>
+  <circle cx="256" cy="256" r="18" fill="#38BDF8"/>
+</svg>

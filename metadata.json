@@ -1,0 +1,6 @@
+{
+  "name": "LIFEOS AI",
+  "description": "Your Life. Your AI. Your Control. Premium AI personal assistant for tasks, smart scheduling, study planning, goals, and productivity analytics.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
